@@ -1,0 +1,28 @@
+version: "3.8"
+
+services:
+  web:
+    # 1. Gunakan Python Image sebagai base
+    image: python:3.11-slim
+
+    # 2. Salin seluruh isi folder proyek saat container dijalankan
+    working_dir: /usr/src/app
+
+    # 3. Mapping volume (agar perubahan kode di lokal langsung tercermin di container)
+    volumes:
+      - .:/usr/src/app
+      - ./media:/usr/src/app/media
+      - ./db.sqlite3:/usr/src/app/db.sqlite3 #
+
+    # 4. Map port (akses host:8000 ke container:8000)
+    ports:
+      - "8000:8000"
+
+    # 5. Install dependensi (hanya dilakukan saat pertama kali)
+    command: >
+      sh -c "pip install -r requirements.txt &&
+             python manage.py runserver 0.0.0.0:8000"
+
+    # Set environment variables
+    environment:
+      - PYTHONUNBUFFERED=1
