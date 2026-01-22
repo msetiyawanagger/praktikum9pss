@@ -1,0 +1,9 @@
+<h2>10 Kursus Terpopuler</h2>
+
+{% load cache %} {% cache 600 course_list %}
+<ul>
+  {% for course in courses %}
+  <li>{{ course.title }} - {{ course.instructor }}</li>
+  {% endfor %}
+</ul>
+{% endcache %}

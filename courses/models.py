@@ -4,14 +4,22 @@ from django.utils import timezone
 from datetime import timedelta
 
 class Course(models.Model):
-    title = models.CharField(max_length=100)
+    title = models.CharField(max_length=100,  db_index=True)
     description = models.TextField()
     instructor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     
+    class Meta:
+        indexes = [
+            models.Index(fields=["title", "instructor"]),
+        ]
+        constraints = [
+            models.UniqueConstraint(fields=['title', 'instructor'], name='unique_course')
+        ]
+
     def __str__(self):
         return self.title
-    
+        
 class Lesson(models.Model):
     course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="lessons")
     title = models.CharField(max_length=200)
@@ -54,5 +62,5 @@ class Submission(models.Model):
     class Meta:
         unique_together = ('assignment', 'student') # 1 mahasiswa hanya 1 kali submit
         
-        def __str__(self):
-            return f"{self.student} - {self.assignment}"
+    def __str__(self):
+        return f"{self.student} - {self.assignment}"
